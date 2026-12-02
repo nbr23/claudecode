@@ -241,7 +241,8 @@ COPY --from=connectiq /opt/connectiq-sdk /opt/connectiq-sdk
 ENV JAVA_HOME=/opt/java/openjdk
 ENV GHIDRA_INSTALL_DIR=/opt/reversing/ghidra
 ENV PATH="${JAVA_HOME}/bin:/opt/connectiq-sdk/bin:/opt/reversing/bin:/opt/reversing/jadx/bin:/opt/reversing/ghidra/support:${PATH}"
-RUN monkeyc --version
+RUN sed -i 's|^export PATH="\([^"]*\)"$|export PATH="${PATH:-\1}"|' /etc/profile && \
+    bash -lc 'monkeyc --version'
 
 ARG TZ=America/New_York
 ENV TZ=${TZ}
