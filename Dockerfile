@@ -121,7 +121,7 @@ ENV PATH="${JAVA_HOME}/bin:${PATH}"
 # renovate: datasource=github-releases depName=iBotPeaches/Apktool
 ARG APKTOOL_VERSION=3.0.3
 # renovate: datasource=github-releases depName=skylot/jadx
-ARG JADX_VERSION=1.5.6
+ARG JADX_VERSION=1.5.7
 # renovate: datasource=github-releases depName=google/bundletool
 ARG BUNDLETOOL_VERSION=1.18.3
 # renovate: datasource=github-releases depName=NationalSecurityAgency/ghidra
@@ -133,7 +133,7 @@ RUN bash /tmp/install-tools.sh
 FROM base AS terraform
 WORKDIR /tmp
 # renovate: datasource=github-releases depName=hashicorp/terraform
-ARG TERRAFORM_VERSION=1.16.1
+ARG TERRAFORM_VERSION=1.17.3
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     wget -q "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_${ARCH}.zip" && \
     unzip "terraform_${TERRAFORM_VERSION}_linux_${ARCH}.zip" && \
@@ -142,7 +142,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 
 FROM base AS terragrunt
 # renovate: datasource=github-releases depName=gruntwork-io/terragrunt
-ARG TERRAGRUNT_VERSION=1.1.4
+ARG TERRAGRUNT_VERSION=1.2.4
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -L "https://github.com/gruntwork-io/terragrunt/releases/download/v${TERRAGRUNT_VERSION}/terragrunt_linux_${ARCH}" -o /usr/local/bin/terragrunt && \
     chmod +x /usr/local/bin/terragrunt
@@ -150,7 +150,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS kubectl
 WORKDIR /tmp
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
-ARG KUBECTL_VERSION=1.37.0
+ARG KUBECTL_VERSION=1.37.4
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -LO "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl" && \
     chmod +x kubectl && \
@@ -159,7 +159,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS helm
 WORKDIR /tmp
 # renovate: datasource=github-releases depName=helm/helm
-ARG HELM_VERSION=4.2.4
+ARG HELM_VERSION=4.3.3
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     wget -q "https://get.helm.sh/helm-v${HELM_VERSION}-linux-${ARCH}.tar.gz" && \
     tar -zxf "helm-v${HELM_VERSION}-linux-${ARCH}.tar.gz" && \
@@ -169,7 +169,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS gcloud
 WORKDIR /tmp
 # renovate: datasource=custom.gcloud-sdk depName=google-cloud-cli
-ARG GCLOUD_VERSION=594.0.1
+ARG GCLOUD_VERSION=595.0.0
 RUN ARCH=$(uname -m | sed 's/x86_64/x86_64/;s/aarch64/arm/') && \
     curl -O "https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-${GCLOUD_VERSION}-linux-${ARCH}.tar.gz" && \
     tar -xf "google-cloud-cli-${GCLOUD_VERSION}-linux-${ARCH}.tar.gz" && \
@@ -182,7 +182,7 @@ FROM base AS hugo
 WORKDIR /tmp
 # Upstream extended binary is glibc-linked; it runs through gcompat, which `hugo version` verifies at build time
 # renovate: datasource=github-releases depName=gohugoio/hugo
-ARG HUGO_VERSION=0.165.0
+ARG HUGO_VERSION=0.172.0
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -L "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-${ARCH}.tar.gz" -o hugo.tar.gz && \
     tar -zxf hugo.tar.gz hugo && \
@@ -202,7 +202,7 @@ RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_$
 
 FROM base AS hadolint
 # renovate: datasource=github-releases depName=hadolint/hadolint
-ARG HADOLINT_VERSION=2.15.1
+ARG HADOLINT_VERSION=2.16.1
 RUN ARCH=$(uname -m | sed 's/aarch64/arm64/') && \
     curl -L "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-${ARCH}" -o /usr/local/bin/hadolint && \
     chmod +x /usr/local/bin/hadolint
@@ -210,12 +210,12 @@ RUN ARCH=$(uname -m | sed 's/aarch64/arm64/') && \
 FROM base AS duckdb
 WORKDIR /tmp
 # renovate: datasource=github-releases depName=duckdb/duckdb
-ARG DUCKDB_VERSION=1.5.5
+ARG DUCKDB_VERSION=2.0.1
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
-    curl -L "https://github.com/duckdb/duckdb/releases/download/v${DUCKDB_VERSION}/duckdb_cli-linux-${ARCH}-musl.zip" -o duckdb.zip && \
-    unzip duckdb.zip duckdb && \
+    curl -fsSL "https://github.com/duckdb/duckdb/releases/download/v${DUCKDB_VERSION}/duckdb-cli-linux-${ARCH}-musl.tar.gz" -o duckdb.tar.gz && \
+    tar -zxf duckdb.tar.gz duckdb && \
     mv duckdb /usr/local/bin/ && \
-    rm duckdb.zip
+    rm duckdb.tar.gz
 
 FROM base AS gitleaks
 # renovate: datasource=github-releases depName=gitleaks/gitleaks
@@ -226,7 +226,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/') && \
 FROM base AS connectiq
 WORKDIR /tmp
 # renovate: datasource=custom.connectiq-sdk depName=connectiq-sdk
-ARG CONNECTIQ_SDK_VERSION=9.3.0-2026-10-20-95888f262
+ARG CONNECTIQ_SDK_VERSION=9.3.1-2026-12-07-7ab200325
 RUN curl -fsSL --retry 3 "https://developer.garmin.com/downloads/connect-iq/sdks/connectiq-sdk-lin-${CONNECTIQ_SDK_VERSION}.zip" -o sdk.zip && \
     unzip -q sdk.zip -d /opt/connectiq-sdk && \
     rm sdk.zip
@@ -276,7 +276,7 @@ RUN mkdir -p /usr/local/share/npm-global /usr/local/ms-playwright && \
 USER node
 
 # renovate: datasource=npm depName=mongosh
-ARG MONGOSH_VERSION=2.14.1
+ARG MONGOSH_VERSION=2.14.3
 RUN npm install -g pnpm @playwright/mcp chrome-devtools-mcp playwright puppeteer sharp sharp-cli tsx typescript @mermaid-js/mermaid-cli "mongosh@${MONGOSH_VERSION}" && \
     mongosh --version
 
