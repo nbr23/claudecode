@@ -192,13 +192,13 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 
 FROM base AS gh
 WORKDIR /tmp
-# renovate: datasource=github-releases depName=cli/cli
-ARG GH_VERSION=2.100.0
-RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
-    curl -L "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${ARCH}.tar.gz" -o gh.tar.gz && \
-    tar -zxf gh.tar.gz "gh_${GH_VERSION}_linux_${ARCH}/bin/gh" && \
-    mv "gh_${GH_VERSION}_linux_${ARCH}/bin/gh" /usr/local/bin/ && \
-    rm -rf gh.tar.gz "gh_${GH_VERSION}_linux_${ARCH}"
+# renovate: datasource=git-tags depName=https://github.com/cli/cli.git
+ARG GH_VERSION=2.106.1
+ARG TARGETARCH
+RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.tar.gz" -o gh.tar.gz && \
+    tar -zxf gh.tar.gz --strip-components=2 "gh_${GH_VERSION}_linux_${TARGETARCH}/bin/gh" && \
+    mv gh /usr/local/bin/ && \
+    rm gh.tar.gz
 
 FROM base AS hadolint
 # renovate: datasource=github-releases depName=hadolint/hadolint

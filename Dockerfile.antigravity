@@ -14,7 +14,7 @@ RUN apt update && apt install -y --no-install-recommends \
     adb fastboot file binutils \
     pngquant imagemagick libimage-exiftool-perl ffmpeg sox rubberband-cli graphviz poppler-utils \
     xz-utils libglu1-mesa \
-    man-db curl dnsutils less jq bc gh git unzip rsync ripgrep procps psmisc lsof socat ca-certificates openssh-client \
+    man-db curl dnsutils less jq bc git unzip rsync ripgrep procps psmisc lsof socat ca-certificates openssh-client \
   && apt clean \
   && rm -rf /var/lib/apt/lists/*
 
@@ -140,6 +140,16 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     mv hugo /usr/local/bin/ && \
     rm hugo.tar.gz
 
+FROM base AS gh
+WORKDIR /tmp
+# renovate: datasource=git-tags depName=https://github.com/cli/cli.git
+ARG GH_VERSION=2.106.1
+ARG TARGETARCH
+RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.tar.gz" -o gh.tar.gz && \
+    tar -zxf gh.tar.gz --strip-components=2 "gh_${GH_VERSION}_linux_${TARGETARCH}/bin/gh" && \
+    mv gh /usr/local/bin/ && \
+    rm gh.tar.gz
+
 FROM base AS connectiq
 WORKDIR /tmp
 # renovate: datasource=custom.connectiq-sdk depName=connectiq-sdk
@@ -197,6 +207,7 @@ COPY --from=kubectl /usr/local/bin/kubectl /usr/local/bin/
 COPY --from=helm /usr/local/bin/helm /usr/local/bin/
 COPY --from=yq /usr/local/bin/yq /usr/local/bin/
 COPY --from=hugo /usr/local/bin/hugo /usr/local/bin/
+COPY --from=gh /usr/local/bin/gh /usr/local/bin/
 COPY --from=gcloud /opt/google-cloud-sdk /opt/google-cloud-sdk
 
 RUN ln -s /opt/google-cloud-sdk/bin/gcloud /usr/local/bin/gcloud && \
