@@ -8,7 +8,6 @@ RUN apk add --no-cache \
     bash \
     less \
     most \
-    glow \
     procps \
     fzf \
     zsh \
@@ -226,6 +225,16 @@ ARG GITLEAKS_VERSION=8.30.1
 RUN ARCH=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/') && \
     curl -L "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${ARCH}.tar.gz" | tar -zx -C /usr/local/bin gitleaks
 
+FROM base AS glow
+WORKDIR /tmp
+# renovate: datasource=github-releases depName=charmbracelet/glow
+ARG GLOW_VERSION=3.1.0
+RUN ARCH=$(uname -m | sed 's/aarch64/arm64/') && \
+    curl -fsSL "https://github.com/charmbracelet/glow/releases/download/v${GLOW_VERSION}/glow_${GLOW_VERSION}_Linux_${ARCH}.tar.gz" -o glow.tar.gz && \
+    tar -zxf glow.tar.gz --strip-components=1 "glow_${GLOW_VERSION}_Linux_${ARCH}/glow" && \
+    mv glow /usr/local/bin/ && \
+    rm glow.tar.gz
+
 FROM base AS connectiq
 WORKDIR /tmp
 # renovate: datasource=custom.connectiq-sdk depName=connectiq-sdk
@@ -308,13 +317,14 @@ COPY --from=gh /usr/local/bin/gh /usr/local/bin/
 COPY --from=hadolint /usr/local/bin/hadolint /usr/local/bin/
 COPY --from=duckdb /usr/local/bin/duckdb /usr/local/bin/
 COPY --from=gitleaks /usr/local/bin/gitleaks /usr/local/bin/
+COPY --from=glow /usr/local/bin/glow /usr/local/bin/
 COPY --from=gcloud /opt/google-cloud-sdk /opt/google-cloud-sdk
 
 RUN ln -s /opt/google-cloud-sdk/bin/gcloud /usr/local/bin/gcloud && \
     ln -s /opt/google-cloud-sdk/bin/gsutil /usr/local/bin/gsutil && \
     ln -s /opt/google-cloud-sdk/bin/bq /usr/local/bin/bq && \
     ln -s /opt/google-cloud-sdk/bin/gke-gcloud-auth-plugin /usr/local/bin/gke-gcloud-auth-plugin && \
-    ln -s /usr/bin/glow /usr/local/bin/md
+    ln -s /usr/local/bin/glow /usr/local/bin/md
 
 ENV USE_GKE_GCLOUD_AUTH_PLUGIN=True
 
