@@ -7,6 +7,8 @@ RUN apk add --no-cache \
     ripgrep \
     bash \
     less \
+    most \
+    glow \
     procps \
     fzf \
     zsh \
@@ -311,7 +313,8 @@ COPY --from=gcloud /opt/google-cloud-sdk /opt/google-cloud-sdk
 RUN ln -s /opt/google-cloud-sdk/bin/gcloud /usr/local/bin/gcloud && \
     ln -s /opt/google-cloud-sdk/bin/gsutil /usr/local/bin/gsutil && \
     ln -s /opt/google-cloud-sdk/bin/bq /usr/local/bin/bq && \
-    ln -s /opt/google-cloud-sdk/bin/gke-gcloud-auth-plugin /usr/local/bin/gke-gcloud-auth-plugin
+    ln -s /opt/google-cloud-sdk/bin/gke-gcloud-auth-plugin /usr/local/bin/gke-gcloud-auth-plugin && \
+    ln -s /usr/bin/glow /usr/local/bin/md
 
 ENV USE_GKE_GCLOUD_AUTH_PLUGIN=True
 
