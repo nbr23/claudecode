@@ -4,7 +4,7 @@
   "description": "Claude code in docker",
   "dependencies": {
     "@github/copilot": "1.0.124",
-    "@openai/codex": "0.176.0"
+    "@openai/codex": "0.177.0"
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.341",
