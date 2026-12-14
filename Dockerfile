@@ -1,4 +1,4 @@
-FROM node:26-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS base
+FROM node:26-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS base
 
 USER root
 
@@ -195,7 +195,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS gh
 WORKDIR /tmp
 # renovate: datasource=git-tags depName=https://github.com/cli/cli.git
-ARG GH_VERSION=2.106.1
+ARG GH_VERSION=2.107.0
 ARG TARGETARCH
 RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.tar.gz" -o gh.tar.gz && \
     tar -zxf gh.tar.gz --strip-components=2 "gh_${GH_VERSION}_linux_${TARGETARCH}/bin/gh" && \
@@ -328,7 +328,7 @@ RUN ln -s /opt/google-cloud-sdk/bin/gcloud /usr/local/bin/gcloud && \
 
 ENV USE_GKE_GCLOUD_AUTH_PLUGIN=True
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
 
 USER node
 
