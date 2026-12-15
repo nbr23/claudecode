@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:base", "schedule:daily"],
   "dependencyDashboard": false,
+  "automergeType": "branch",
   "packageRules": [
     {
       "matchPackageNames": ["NationalSecurityAgency/ghidra"],
@@ -14,9 +15,7 @@
     {
       "matchPackageNames": ["@openai/codex", "@anthropic-ai/claude-code", "@opencode/cli", "opencode-gemini-auth", "antigravity-cli"],
       "schedule": ["at any time"],
-      "automerge": true,
-      "automergeType": "pr",
-      "automergeStrategy": "rebase"
+      "automerge": true
     },
     {
       "matchDatasources": ["docker"],
@@ -24,17 +23,13 @@
       "matchUpdateTypes": ["digest", "minor", "patch"],
       "groupName": "toolchain",
       "schedule": ["before 4am on monday"],
-      "automerge": true,
-      "automergeType": "pr",
-      "automergeStrategy": "rebase"
+      "automerge": true
     },
     {
       "matchDatasources": ["github-releases", "git-tags", "custom.gcloud-sdk", "custom.connectiq-sdk"],
       "groupName": "toolchain",
       "schedule": ["before 4am on monday"],
-      "automerge": true,
-      "automergeType": "pr",
-      "automergeStrategy": "rebase"
+      "automerge": true
     }
   ],
   "customManagers": [
