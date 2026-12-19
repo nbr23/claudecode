@@ -65,6 +65,7 @@ RUN apk add --no-cache \
 
 RUN apk add --no-cache \
     chromium \
+    chromium-swiftshader \
     nss \
     freetype \
     harfbuzz \
