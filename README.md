@@ -109,8 +109,11 @@ All images ship a JDK, `adb` and `sdkmanager`. SDK packages are not included: `A
 docker run --rm -ti -v android-sdk:/opt/android-sdk \
   --entrypoint bash nbr23/claudecode
 sdkmanager --licenses
-sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+sdkmanager "platforms;android-$ANDROID_PLATFORM_VERSION" \
+  "build-tools;$ANDROID_BUILD_TOOLS_VERSION"
 ```
+
+Both variables are set in the image to the current stable release. Install other versions if the project's `compileSdk` or `buildToolsVersion` needs them.
 
 Google only publishes x86-64 Linux build tools, so `linux/arm64` containers need a host that can run amd64 binaries (Rosetta in Docker Desktop, or QEMU binfmt).
 

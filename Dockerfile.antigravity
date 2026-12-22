@@ -233,6 +233,12 @@ RUN if [ "$(dpkg --print-architecture)" = arm64 ]; then \
     fi
 # A new named volume mounted here inherits this ownership
 RUN sdkmanager --version && install -d -o node -g node "$ANDROID_HOME"
+# renovate: datasource=custom.android-platform depName=android-platform
+ARG ANDROID_PLATFORM_VERSION=37.2
+# renovate: datasource=custom.android-build-tools depName=android-build-tools
+ARG ANDROID_BUILD_TOOLS_VERSION=37.0.0
+ENV ANDROID_PLATFORM_VERSION=${ANDROID_PLATFORM_VERSION}
+ENV ANDROID_BUILD_TOOLS_VERSION=${ANDROID_BUILD_TOOLS_VERSION}
 
 RUN ln -s /opt/google-cloud-sdk/bin/gcloud /usr/local/bin/gcloud && \
     ln -s /opt/google-cloud-sdk/bin/gsutil /usr/local/bin/gsutil && \

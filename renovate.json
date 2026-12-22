@@ -26,7 +26,7 @@
       "automerge": true
     },
     {
-      "matchDatasources": ["github-releases", "git-tags", "custom.gcloud-sdk", "custom.connectiq-sdk"],
+      "matchDatasources": ["github-releases", "git-tags", "custom.gcloud-sdk", "custom.connectiq-sdk", "custom.android-platform", "custom.android-build-tools"],
       "groupName": "toolchain",
       "schedule": ["before 4am on monday"],
       "automerge": true
@@ -41,6 +41,16 @@
     }
   ],
   "customDatasources": {
+    "android-platform": {
+      "defaultRegistryUrlTemplate": "https://dl.google.com/android/repository/repository2-3.xml",
+      "format": "plain",
+      "transformTemplates": ["{\"releases\": [releases.$match(version, /^<remotePackage path=\"platforms;android-([0-9.]+)\">$/).{\"version\": groups[0]}]}"]
+    },
+    "android-build-tools": {
+      "defaultRegistryUrlTemplate": "https://dl.google.com/android/repository/repository2-3.xml",
+      "format": "plain",
+      "transformTemplates": ["{\"releases\": [releases.$match(version, /^<remotePackage path=\"build-tools;([0-9.]+)\">$/).{\"version\": groups[0]}]}"]
+    },
     "antigravity-cli": {
       "defaultRegistryUrlTemplate": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json",
       "format": "json",
