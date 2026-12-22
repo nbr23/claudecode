@@ -252,6 +252,8 @@ RUN curl -fsSL --retry 3 "http://archive.ubuntu.com/ubuntu/pool/main/libj/libjpe
     rm -rf /var/lib/apt/lists/* "/tmp/${LIBJPEG_TURBO8_DEB}"
 # The simulator exports symbols from its bundled FreeType that shadow the system copy and crash on hinted glyphs
 COPY connectiq-simulator-fonts.conf /etc/fonts/conf.d/99-connectiq-simulator.conf
+# SDK updates are merged automatically; fail the build if a new simulator needs a library that is not installed
+RUN /lib64/ld-linux-x86-64.so.2 --list /opt/connectiq-sdk/bin/simulator
 # A new named volume mounted here inherits this ownership
 RUN sdkmanager --version && install -d -o node -g node "$ANDROID_HOME"
 # renovate: datasource=custom.android-platform depName=android-platform
