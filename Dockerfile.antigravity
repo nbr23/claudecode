@@ -280,19 +280,17 @@ USER node
 
 # renovate: datasource=custom.antigravity-cli depName=antigravity-cli
 ARG ANTIGRAVITY_VERSION=1.6.2
+# The updater's own manifest only describes the newest release, so resolve the pinned one through the release list
 RUN set -eu; \
-    arch=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/'); \
-    manifest_url="https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_${arch}.json"; \
-    manifest=$(curl -fsSL "$manifest_url"); \
-    version=$(echo "$manifest" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'); \
-    if [ "$version" != "$ANTIGRAVITY_VERSION" ]; then \
-      echo "Fatal: antigravity-cli manifest reports version $version, expected $ANTIGRAVITY_VERSION. Bump ANTIGRAVITY_VERSION to match." >&2; \
-      exit 1; \
-    fi; \
-    url=$(echo "$manifest" | sed -n 's/.*"url"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'); \
-    sha512=$(echo "$manifest" | sed -n 's/.*"sha512"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'); \
+    platform=$(uname -m | sed 's/x86_64/linux-x64/;s/aarch64/linux-arm/'); \
+    build=$(curl -fsSL --retry 3 https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/releases | \
+      jq -er --arg v "$ANTIGRAVITY_VERSION" 'first(.[] | select(.version == $v)) | "\(.version)-\(.execution_id)"') || \
+      { echo "Fatal: antigravity-cli $ANTIGRAVITY_VERSION is not in the release list" >&2; exit 1; }; \
+    manifest=$(curl -fsSL --retry 3 "https://storage.googleapis.com/antigravity-public/antigravity-cli/${build}/${platform}/manifest.json"); \
+    url=$(echo "$manifest" | jq -er .url); \
+    sha512=$(echo "$manifest" | jq -er .sha512); \
     mkdir -p "$HOME/.local/bin"; \
-    curl -fsSL -o /tmp/agy.tar.gz "$url"; \
+    curl -fsSL --retry 3 -o /tmp/agy.tar.gz "$url"; \
     echo "$sha512  /tmp/agy.tar.gz" | sha512sum -c -; \
     tar -xzf /tmp/agy.tar.gz -C /tmp antigravity; \
     mv /tmp/antigravity "$HOME/.local/bin/agy"; \
