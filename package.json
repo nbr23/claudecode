@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Claude code in docker",
   "dependencies": {
-    "@github/copilot": "1.0.124",
+    "@github/copilot": "1.0.129",
     "@openai/codex": "0.178.0"
   },
   "devDependencies": {

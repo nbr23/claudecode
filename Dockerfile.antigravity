@@ -55,7 +55,7 @@ ENV PATH=$PATH:/usr/local/share/npm-global/bin
 
 # USER root
 
-FROM eclipse-temurin:25-jdk-jammy@sha256:43d6f1775a0660b561c1c42edfdf8538a89672a040961acb3730c3ccc53c53de AS java
+FROM eclipse-temurin:25-jdk-noble@sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1 AS java
 
 FROM base AS reversing-tools
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
@@ -206,7 +206,7 @@ RUN mkdir -p /usr/local/ms-playwright /home/node/.tools /home/node/.config/gclou
 USER node
 
 # renovate: datasource=npm depName=mongosh
-ARG MONGOSH_VERSION=2.14.3
+ARG MONGOSH_VERSION=2.14.4
 RUN npm install -g pnpm @playwright/mcp chrome-devtools-mcp playwright puppeteer sharp sharp-cli tsx typescript "mongosh@${MONGOSH_VERSION}" && \
     mongosh --version
 
