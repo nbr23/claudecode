@@ -101,6 +101,19 @@ docker run -d --name agents \
 docker exec -ti agents claude
 ```
 
+## Android builds
+
+All images ship a JDK, `adb` and `sdkmanager`. SDK packages are not included: `ANDROID_HOME` is `/opt/android-sdk`, so mount a named volume there to keep them between containers.
+
+```sh
+docker run --rm -ti -v android-sdk:/opt/android-sdk \
+  --entrypoint bash nbr23/claudecode
+sdkmanager --licenses
+sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+```
+
+Google only publishes x86-64 Linux build tools, so `linux/arm64` containers need a host that can run amd64 binaries (Rosetta in Docker Desktop, or QEMU binfmt).
+
 ## Building
 
 Images are defined in `docker-bake.hcl`. The version variables have no defaults and must be set:

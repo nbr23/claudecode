@@ -244,6 +244,19 @@ RUN curl -fsSL --retry 3 "https://developer.garmin.com/downloads/connect-iq/sdks
     unzip -q sdk.zip -d /opt/connectiq-sdk && \
     rm sdk.zip
 
+FROM base AS android-tools
+WORKDIR /tmp
+# Release 21.0; from 22.0 on Google bundles an x86-64 `android` binary, and 24.0 turns sdkmanager into a shim over it
+ARG ANDROID_CMDLINE_TOOLS_VERSION=15641748
+RUN curl -fsSL --retry 3 "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS_VERSION}_latest.zip" -o cmdline-tools.zip && \
+    unzip -q cmdline-tools.zip && \
+    mv cmdline-tools /opt/android-cmdline-tools && \
+    rm cmdline-tools.zip && \
+    printf '#!/usr/bin/env bash\nset -euo pipefail\nexec /opt/android-cmdline-tools/bin/sdkmanager --sdk_root="$ANDROID_HOME" "$@"\n' > /usr/local/bin/sdkmanager && \
+    chmod +x /usr/local/bin/sdkmanager
+
+FROM --platform=linux/amd64 debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS amd64-glibc
+
 FROM base AS runtime
 
 USER root
@@ -320,6 +333,20 @@ COPY --from=duckdb /usr/local/bin/duckdb /usr/local/bin/
 COPY --from=gitleaks /usr/local/bin/gitleaks /usr/local/bin/
 COPY --from=glow /usr/local/bin/glow /usr/local/bin/
 COPY --from=gcloud /opt/google-cloud-sdk /opt/google-cloud-sdk
+COPY --from=android-tools /opt/android-cmdline-tools /opt/android-cmdline-tools
+COPY --from=android-tools /usr/local/bin/sdkmanager /usr/local/bin/
+ENV ANDROID_HOME=/opt/android-sdk
+# Google ships aapt2 and the SDK build tools for Linux as x86-64 glibc binaries only; arm64 hosts run them through Rosetta or QEMU
+RUN --mount=type=bind,from=amd64-glibc,source=/usr/lib/x86_64-linux-gnu,target=/mnt/amd64 \
+    if [ "$(uname -m)" = aarch64 ]; then \
+      mkdir -p /lib/x86_64-linux-gnu /lib64 && \
+      for lib in ld-linux-x86-64.so.2 libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 libgcc_s.so.1 libstdc++.so.6 libz.so.1; do \
+        cp -L "/mnt/amd64/$lib" /lib/x86_64-linux-gnu/ || exit 1; \
+      done && \
+      ln -s /lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 /lib64/ld-linux-x86-64.so.2; \
+    fi
+# A new named volume mounted here inherits this ownership
+RUN sdkmanager --version && install -d -o node -g node "$ANDROID_HOME"
 
 RUN ln -s /opt/google-cloud-sdk/bin/gcloud /usr/local/bin/gcloud && \
     ln -s /opt/google-cloud-sdk/bin/gsutil /usr/local/bin/gsutil && \
