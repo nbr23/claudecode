@@ -69,7 +69,7 @@ docker run --rm -ti \
 
 ### Garmin Connect IQ
 
-Every image ships the Connect IQ SDK in `/opt/connectiq-sdk` with `monkeyc` on `PATH`. The simulator is not usable in the container.
+Every image ships the Connect IQ SDK in `/opt/connectiq-sdk` with `monkeyc` on `PATH`. The simulator runs in `nbr23/antigravity` and `nbr23/claudecode:all` only; see [Simulator](#simulator).
 
 Device definitions need a Garmin login, so download them on the host with Garmin's SDK manager and mount them read-only. The files are the same on every OS; only the host path differs (`~/.Garmin/ConnectIQ` on Linux, `~/Library/Application Support/Garmin/ConnectIQ` on macOS):
 
@@ -89,6 +89,20 @@ openssl genrsa -out developer_key.pem 4096
 openssl pkcs8 -topk8 -inform PEM -outform DER -in developer_key.pem -out developer_key.der -nocrypt
 monkeyc -d <device-id> -f monkey.jungle -o bin/app.prg -y developer_key.der
 ```
+
+#### Simulator
+
+`nbr23/antigravity` and `nbr23/claudecode:all` include the simulator's libraries, Xvfb, ImageMagick and `xdotool`, so it can run headless:
+
+```sh
+Xvfb :99 -screen 0 1280x1400x24 &
+export DISPLAY=:99
+connectiq &
+monkeydo bin/app.prg <device-id> &
+import -window root screenshot.png
+```
+
+Wait for the simulator window before running `monkeydo`, and for the app to load before taking the screenshot. Garmin only publishes an x86-64 build, so `linux/arm64` containers need a host that can run amd64 binaries (Rosetta in Docker Desktop, or QEMU binfmt).
 
 ### All-in-one
 

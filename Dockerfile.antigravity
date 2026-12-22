@@ -175,7 +175,8 @@ USER root
 
 COPY --from=java /opt/java/openjdk /opt/java/openjdk
 COPY --from=reversing-tools /opt/reversing /opt/reversing
-COPY --from=connectiq /opt/connectiq-sdk /opt/connectiq-sdk
+# monkeyc generates default.jungle in the SDK's own bin directory, so the runtime user must own it
+COPY --from=connectiq --chown=node:node /opt/connectiq-sdk /opt/connectiq-sdk
 ENV JAVA_HOME=/opt/java/openjdk
 ENV GHIDRA_INSTALL_DIR=/opt/reversing/ghidra
 ENV PATH="${JAVA_HOME}/bin:/opt/connectiq-sdk/bin:/opt/reversing/bin:/opt/reversing/jadx/bin:/opt/reversing/ghidra/support:${PATH}"
@@ -198,8 +199,9 @@ ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 ENV NODE_PATH=/usr/local/share/npm-global/lib/node_modules
 
-RUN mkdir -p /usr/local/ms-playwright /home/node/.tools /home/node/.config/gcloud && \
-    chown -R node:node /usr/local/ms-playwright /home/node/.tools /home/node/.config
+# The simulator writes to ~/.Garmin/ConnectIQ; if it is missing, Docker creates it as root when device files are mounted below it
+RUN mkdir -p /usr/local/ms-playwright /home/node/.tools /home/node/.config/gcloud /home/node/.Garmin/ConnectIQ && \
+    chown -R node:node /usr/local/ms-playwright /home/node/.tools /home/node/.config /home/node/.Garmin
 
 USER node
 
@@ -231,6 +233,25 @@ RUN if [ "$(dpkg --print-architecture)" = arm64 ]; then \
       apt clean && \
       rm -rf /var/lib/apt/lists/*; \
     fi
+# The Connect IQ simulator is x86-64 only and links against Ubuntu's libjpeg.so.8, which Debian does not package
+ARG LIBJPEG_TURBO8_DEB=libjpeg-turbo8_2.1.5-2ubuntu2_amd64.deb
+ARG LIBJPEG_TURBO8_SHA256=f68b5b23bc8a1688fb787d2aed7e2cdf895a73022f6a5025e183162dac4500b2
+RUN curl -fsSL --retry 3 "http://archive.ubuntu.com/ubuntu/pool/main/libj/libjpeg-turbo/${LIBJPEG_TURBO8_DEB}" -o "/tmp/${LIBJPEG_TURBO8_DEB}" && \
+    echo "${LIBJPEG_TURBO8_SHA256}  /tmp/${LIBJPEG_TURBO8_DEB}" | sha256sum -c - && \
+    apt update && \
+    apt install -y --no-install-recommends \
+      xdotool \
+      "/tmp/${LIBJPEG_TURBO8_DEB}" \
+      libwebkit2gtk-4.1-0:amd64 \
+      libusb-1.0-0:amd64 \
+      libsecret-1-0:amd64 \
+      libxxf86vm1:amd64 \
+      libsm6:amd64 \
+      libudev1:amd64 && \
+    apt clean && \
+    rm -rf /var/lib/apt/lists/* "/tmp/${LIBJPEG_TURBO8_DEB}"
+# The simulator exports symbols from its bundled FreeType that shadow the system copy and crash on hinted glyphs
+COPY connectiq-simulator-fonts.conf /etc/fonts/conf.d/99-connectiq-simulator.conf
 # A new named volume mounted here inherits this ownership
 RUN sdkmanager --version && install -d -o node -g node "$ANDROID_HOME"
 # renovate: datasource=custom.android-platform depName=android-platform
