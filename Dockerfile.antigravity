@@ -206,7 +206,7 @@ RUN mkdir -p /usr/local/ms-playwright /home/node/.tools /home/node/.config/gclou
 USER node
 
 # renovate: datasource=npm depName=mongosh
-ARG MONGOSH_VERSION=2.14.4
+ARG MONGOSH_VERSION=2.14.3
 RUN npm install -g pnpm @playwright/mcp chrome-devtools-mcp playwright puppeteer sharp sharp-cli tsx typescript "mongosh@${MONGOSH_VERSION}" && \
     mongosh --version
 
@@ -279,7 +279,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
 USER node
 
 # renovate: datasource=custom.antigravity-cli depName=antigravity-cli
-ARG ANTIGRAVITY_VERSION=1.6.1
+ARG ANTIGRAVITY_VERSION=1.6.2
 RUN set -eu; \
     arch=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/'); \
     manifest_url="https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_${arch}.json"; \

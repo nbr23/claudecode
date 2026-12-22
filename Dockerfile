@@ -302,7 +302,7 @@ RUN mkdir -p /usr/local/share/npm-global /usr/local/ms-playwright && \
 USER node
 
 # renovate: datasource=npm depName=mongosh
-ARG MONGOSH_VERSION=2.14.4
+ARG MONGOSH_VERSION=2.14.3
 RUN npm install -g pnpm @playwright/mcp chrome-devtools-mcp playwright puppeteer sharp sharp-cli tsx typescript @mermaid-js/mermaid-cli "mongosh@${MONGOSH_VERSION}" && \
     mongosh --version
 
