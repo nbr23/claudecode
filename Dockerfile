@@ -1,4 +1,4 @@
-FROM node:26-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392 AS base
+FROM node:26-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f AS base
 
 USER root
 
@@ -153,7 +153,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS kubectl
 WORKDIR /tmp
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
-ARG KUBECTL_VERSION=1.37.4
+ARG KUBECTL_VERSION=1.38.0
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -LO "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl" && \
     chmod +x kubectl && \
@@ -185,7 +185,7 @@ FROM base AS hugo
 WORKDIR /tmp
 # Upstream extended binary is glibc-linked; it runs through gcompat, which `hugo version` verifies at build time
 # renovate: datasource=github-releases depName=gohugoio/hugo
-ARG HUGO_VERSION=0.172.0
+ARG HUGO_VERSION=0.173.0
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -L "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-${ARCH}.tar.gz" -o hugo.tar.gz && \
     tar -zxf hugo.tar.gz hugo && \
@@ -196,7 +196,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS gh
 WORKDIR /tmp
 # renovate: datasource=git-tags depName=https://github.com/cli/cli.git
-ARG GH_VERSION=2.107.0
+ARG GH_VERSION=2.108.0
 ARG TARGETARCH
 RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.tar.gz" -o gh.tar.gz && \
     tar -zxf gh.tar.gz --strip-components=2 "gh_${GH_VERSION}_linux_${TARGETARCH}/bin/gh" && \
@@ -205,7 +205,7 @@ RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_$
 
 FROM base AS hadolint
 # renovate: datasource=github-releases depName=hadolint/hadolint
-ARG HADOLINT_VERSION=2.16.1
+ARG HADOLINT_VERSION=2.17.0
 RUN ARCH=$(uname -m | sed 's/aarch64/arm64/') && \
     curl -L "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-${ARCH}" -o /usr/local/bin/hadolint && \
     chmod +x /usr/local/bin/hadolint
@@ -362,7 +362,7 @@ RUN ln -s /opt/google-cloud-sdk/bin/gcloud /usr/local/bin/gcloud && \
 
 ENV USE_GKE_GCLOUD_AUTH_PLUGIN=True
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 
 USER node
 

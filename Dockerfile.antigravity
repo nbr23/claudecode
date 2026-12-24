@@ -1,4 +1,4 @@
-FROM node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS base
+FROM node:26-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS base
 
 USER root
 
@@ -95,7 +95,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS kubectl
 WORKDIR /tmp
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
-ARG KUBECTL_VERSION=1.37.4
+ARG KUBECTL_VERSION=1.38.0
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -LO "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl" && \
     chmod +x kubectl && \
@@ -125,7 +125,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/x86_64/;s/aarch64/arm/') && \
 
 FROM base AS yq
 # renovate: datasource=github-releases depName=mikefarah/yq
-ARG YQ_VERSION=4.54.3
+ARG YQ_VERSION=4.55.1
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -L "https://github.com/mikefarah/yq/releases/download/v${YQ_VERSION}/yq_linux_${ARCH}" -o /usr/local/bin/yq && \
     chmod +x /usr/local/bin/yq
@@ -133,7 +133,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS hugo
 WORKDIR /tmp
 # renovate: datasource=github-releases depName=gohugoio/hugo
-ARG HUGO_VERSION=0.172.0
+ARG HUGO_VERSION=0.173.0
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -L "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-${ARCH}.tar.gz" -o hugo.tar.gz && \
     tar -zxf hugo.tar.gz hugo && \
@@ -143,7 +143,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS gh
 WORKDIR /tmp
 # renovate: datasource=git-tags depName=https://github.com/cli/cli.git
-ARG GH_VERSION=2.107.0
+ARG GH_VERSION=2.108.0
 ARG TARGETARCH
 RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${TARGETARCH}.tar.gz" -o gh.tar.gz && \
     tar -zxf gh.tar.gz --strip-components=2 "gh_${GH_VERSION}_linux_${TARGETARCH}/bin/gh" && \
@@ -274,7 +274,7 @@ RUN ln -s /opt/google-cloud-sdk/bin/gcloud /usr/local/bin/gcloud && \
 
 ENV USE_GKE_GCLOUD_AUTH_PLUGIN=True
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 
 USER node
 
