@@ -279,7 +279,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 USER node
 
 # renovate: datasource=custom.antigravity-cli depName=antigravity-cli
-ARG ANTIGRAVITY_VERSION=1.6.2
+ARG ANTIGRAVITY_VERSION=1.6.4
 # The updater's own manifest only describes the newest release, so resolve the pinned one through the release list
 RUN set -eu; \
     platform=$(uname -m | sed 's/x86_64/linux-x64/;s/aarch64/linux-arm/'); \
