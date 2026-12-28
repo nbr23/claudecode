@@ -152,6 +152,13 @@ To load a single target into the local image store, restrict it to one platform:
 docker buildx bake claude --load --set '*.platform=linux/amd64'
 ```
 
+To build the all-in-one image as `nbr23/claudecode:test` and compare its CLI versions with the pinned ones, or run only the comparison on an existing image:
+
+```sh
+./test-harness.sh
+./test-harness.sh nbr23/claudecode:all
+```
+
 ## License
 
 MIT
