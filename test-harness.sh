@@ -15,7 +15,7 @@ if (($#)); then
 else
   image=nbr23/claudecode:test
   platform=$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')
-  docker buildx bake harness --load \
+  CACHE_SUFFIX="-${platform#*/}" docker buildx bake harness --load \
     --set "harness.platform=$platform" \
     --set "harness.tags=$image" \
     --set harness.cache-to=
