@@ -22,25 +22,8 @@ else
 fi
 
 docker run --rm --init --cap-drop ALL --security-opt no-new-privileges \
-  --entrypoint bash "$image" -euo pipefail -c '
-  if [[ $(id -u) != 1000 ]]; then
-    echo "expected uid 1000, got $(id -u)" >&2
-    exit 1
-  fi
-  failed=0
-  while (($#)); do
-    output=$("$1" --version) || output="exit status $?"
-    actual=$(grep -oEm1 "[0-9]+\.[0-9]+\.[0-9]+" <<<"$output" | head -n 1) || actual=$output
-    if [[ $actual == "$2" ]]; then
-      echo "$1 $actual"
-    else
-      echo "$1: expected $2, got $actual" >&2
-      failed=1
-    fi
-    shift 2
-  done
-  exit "$failed"
-' test-harness \
+  --network none --volume /home/node/.cache \
+  --entrypoint harness-doctor "$image" \
   claude "$CLAUDE_VERSION" \
   codex "$CODEX_VERSION" \
   opencode "$OPENCODE_VERSION" \
