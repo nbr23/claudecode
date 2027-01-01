@@ -63,7 +63,7 @@ COPY --from=java /opt/java/openjdk /opt/java/openjdk
 ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
 # renovate: datasource=github-releases depName=iBotPeaches/Apktool
-ARG APKTOOL_VERSION=3.0.3
+ARG APKTOOL_VERSION=3.1.0
 # renovate: datasource=github-releases depName=skylot/jadx
 ARG JADX_VERSION=1.5.7
 # renovate: datasource=github-releases depName=google/bundletool
@@ -133,7 +133,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
 FROM base AS hugo
 WORKDIR /tmp
 # renovate: datasource=github-releases depName=gohugoio/hugo
-ARG HUGO_VERSION=0.173.0
+ARG HUGO_VERSION=0.174.0
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -L "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-${ARCH}.tar.gz" -o hugo.tar.gz && \
     tar -zxf hugo.tar.gz hugo && \

@@ -122,7 +122,7 @@ COPY --from=java /opt/java/openjdk /opt/java/openjdk
 ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
 # renovate: datasource=github-releases depName=iBotPeaches/Apktool
-ARG APKTOOL_VERSION=3.0.3
+ARG APKTOOL_VERSION=3.1.0
 # renovate: datasource=github-releases depName=skylot/jadx
 ARG JADX_VERSION=1.5.7
 # renovate: datasource=github-releases depName=google/bundletool
@@ -185,7 +185,7 @@ FROM base AS hugo
 WORKDIR /tmp
 # Upstream extended binary is glibc-linked; it runs through gcompat, which `hugo version` verifies at build time
 # renovate: datasource=github-releases depName=gohugoio/hugo
-ARG HUGO_VERSION=0.173.0
+ARG HUGO_VERSION=0.174.0
 RUN ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
     curl -L "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-${ARCH}.tar.gz" -o hugo.tar.gz && \
     tar -zxf hugo.tar.gz hugo && \
@@ -205,7 +205,7 @@ RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_$
 
 FROM base AS hadolint
 # renovate: datasource=github-releases depName=hadolint/hadolint
-ARG HADOLINT_VERSION=2.17.0
+ARG HADOLINT_VERSION=2.20.0
 RUN ARCH=$(uname -m | sed 's/aarch64/arm64/') && \
     curl -L "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-${ARCH}" -o /usr/local/bin/hadolint && \
     chmod +x /usr/local/bin/hadolint
@@ -229,7 +229,7 @@ RUN ARCH=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/') && \
 FROM base AS glow
 WORKDIR /tmp
 # renovate: datasource=github-releases depName=charmbracelet/glow
-ARG GLOW_VERSION=3.1.0
+ARG GLOW_VERSION=3.1.1
 RUN ARCH=$(uname -m | sed 's/aarch64/arm64/') && \
     curl -fsSL "https://github.com/charmbracelet/glow/releases/download/v${GLOW_VERSION}/glow_${GLOW_VERSION}_Linux_${ARCH}.tar.gz" -o glow.tar.gz && \
     tar -zxf glow.tar.gz --strip-components=1 "glow_${GLOW_VERSION}_Linux_${ARCH}/glow" && \
